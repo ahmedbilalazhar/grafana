@@ -2387,24 +2387,12 @@ importers:
       '@floating-ui/react':
         specifier: ^0.27.19
         version: 0.27.20(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@grafana/data':
-        specifier: workspace:*
-        version: link:../grafana-data
-      '@grafana/e2e-selectors':
-        specifier: workspace:*
-        version: link:../grafana-e2e-selectors
       '@grafana/faro-web-sdk':
         specifier: 2.15.0-alpha.0
         version: 2.15.0-alpha.0
-      '@grafana/i18n':
-        specifier: workspace:*
-        version: link:../grafana-i18n
       '@grafana/react-data-grid':
         specifier: 7.0.0-beta.60
         version: 7.0.0-beta.60(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@grafana/schema':
-        specifier: workspace:*
-        version: link:../grafana-schema
       '@hello-pangea/dnd':
         specifier: ^18.0.1
         version: 18.0.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2559,6 +2547,18 @@ importers:
       '@faker-js/faker':
         specifier: ^10.6.0
         version: 10.6.0
+      '@grafana/data':
+        specifier: workspace:*
+        version: link:../grafana-data
+      '@grafana/e2e-selectors':
+        specifier: workspace:*
+        version: link:../grafana-e2e-selectors
+      '@grafana/i18n':
+        specifier: workspace:*
+        version: link:../grafana-i18n
+      '@grafana/schema':
+        specifier: workspace:*
+        version: link:../grafana-schema
       '@grafana/test-utils':
         specifier: workspace:*
         version: link:../grafana-test-utils
@@ -9476,6 +9476,7 @@ packages:
   dts-resolver@3.0.0:
     resolution: {integrity: sha512-1T1f+z+4tl9XD+m+0HBgWoL/nm0bOIffyWaUuUSBlFg/86IWvfx+wjNaO/ybU0AJzG9/Mi5hBUgGV6zCmWEN7Q==}
     engines: {node: ^22.18.0 || >=24.0.0}
+    deprecated: 'Deprecated: oxc-resolver now has a built-in .d.ts resolver. Use ResolverFactory#resolveDtsSync from oxc-resolver >= 11.25.0 instead. See https://github.com/sxzz/dts-resolver#migration'
     peerDependencies:
       oxc-resolver: '>=11.0.0'
     peerDependenciesMeta:
