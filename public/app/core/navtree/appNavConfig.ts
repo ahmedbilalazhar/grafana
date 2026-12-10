@@ -162,12 +162,6 @@ const APP_NAV_CONFIG: Record<string, AppNavConfig> = {
   //////////////////////////
   // Testing & synthetics //
   //////////////////////////
-  'grafana-agentictesting-app': {
-    sectionId: NavID.testingAndSynthetics,
-    sortWeight: 1,
-    text: 'Agentic testing',
-    isNew: true,
-  },
   'k6-app': {
     sectionId: NavID.testingAndSynthetics,
     sortWeight: 2,
