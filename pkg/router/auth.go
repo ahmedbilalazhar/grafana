@@ -1,6 +1,8 @@
 package router
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"net/http"
 
@@ -47,6 +49,10 @@ func (r *GrafanaRouter) authenticate(w http.ResponseWriter, req *http.Request) (
 		}
 	}
 	if err != nil {
+		if errors.Is(context.Cause(req.Context()), errRouterShuttingDown) {
+			serveShuttingDown(w, req)
+			return nil, nil
+		}
 		setRoute(req, routeUnauthenticated)
 		span.SetAttributes(semconv.ErrorTypeKey.String(errorType))
 		span.SetStatus(codes.Error, "")
