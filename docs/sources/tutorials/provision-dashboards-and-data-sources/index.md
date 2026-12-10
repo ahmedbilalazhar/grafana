@@ -119,7 +119,8 @@ providers:
     folder: Services # The folder where to place the dashboards
     type: file
     options:
-      path: <path to dashboard definitions>
+      path:
+        <path to dashboard definitions>
         # Default path for Windows: C:/Program Files/GrafanaLabs/grafana/public/dashboards
         # Default path for Linux is: /var/lib/grafana/dashboards
 ```
