@@ -8,6 +8,7 @@ import { selectors } from '@grafana/e2e-selectors';
 import { t, Trans } from '@grafana/i18n';
 import {
   useFlagGrafanaMegaMenuPeekAndDock,
+  useFlagGrafanaMegaMenuResizable,
   useFlagGrafanaScopesDashboardsMegaMenu,
   useFlagGrafanaVisualDesignRefresh,
 } from '@grafana/runtime/internal';
@@ -21,13 +22,13 @@ import { MegaMenuExtensionPoint } from './MegaMenuExtensionPoint';
 import { DOCK_MENU_BUTTON_ID, MegaMenuHeader } from './MegaMenuHeader';
 import { MegaMenuItem } from './MegaMenuItem';
 import { MegaMenuPinnedItem } from './MegaMenuPinnedItem';
+import { MegaMenuResizeHandle } from './MegaMenuResizeHandle';
 import { useMegaMenuSectionExtension } from './MegaMenuSectionExtensionPoint';
 import { MegaMenuSkeleton } from './MegaMenuSkeleton';
 import { MegaMenuUtilityFooter } from './MegaMenuUtilityFooter';
 import { useNavCustomization } from './hooks';
+import { MENU_WIDTH } from './menuWidth';
 import { useMegaMenuSectionCollapsed, useMegaMenuSectionSplitter } from './useMegaMenuSectionSplitter';
-
-export const MENU_WIDTH = '320px';
 
 export interface Props extends DOMAttributes {
   onClose: () => void;
@@ -79,6 +80,8 @@ export const MegaMenu = memo(
     );
 
     const peekAndDock = useFlagGrafanaMegaMenuPeekAndDock();
+    const resizable = useFlagGrafanaMegaMenuResizable();
+    const navId = useId();
     // The footer's account menus take the place of the Customise button
     const showCustomise = canCustomise && !moveTopNavToMegaMenu;
     // Below a plugin section the rows sit above its menu action, in their own block; otherwise they end the menu
@@ -274,7 +277,11 @@ export const MegaMenu = memo(
     return (
       <div data-testid={selectors.components.NavMenu.Menu} ref={ref} {...restProps}>
         <MegaMenuHeader handleDockedMenu={handleDockedMenu} onClose={onClose} />
-        <nav className={cx(styles.content, state.megaMenuDocked && styles.contentDocked)} aria-label={navLabel}>
+        <nav
+          id={navId}
+          className={cx(styles.content, state.megaMenuDocked && styles.contentDocked)}
+          aria-label={navLabel}
+        >
           <div {...containerProps}>
             <div {...navProps}>
               <div className={styles.scrollArea}>
@@ -370,6 +377,10 @@ export const MegaMenu = memo(
             </div>
           )}
         </nav>
+        {/* After the navigation it resizes, so a screen reader reaches the navigation first. */}
+        {resizable && (
+          <MegaMenuResizeHandle width={state.megaMenuWidth} controls={navId} onWidthChange={chrome.setMegaMenuWidth} />
+        )}
       </div>
     );
   })

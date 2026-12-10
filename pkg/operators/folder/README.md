@@ -12,6 +12,17 @@ Library panels do not need to be migrated first. Before listing or deleting pane
 
 A panel referenced by a surviving dashboard blocks completion until the reference is removed. A failed storage lookup also keeps the finalizer in place; an empty unified search is not proof that a legacy folder is empty.
 
+## Running in the Grafana server
+
+Besides the standalone binary, Grafana can host the controller itself as a background service (`pkg/registry/apis/folders/foldercontroller`), through `pkg/operators/inprocess`. It starts only when `folder.asyncCascadeDeleteThroughController` is on at startup, so changing the toggle needs a restart, and `disable_controllers` turns it off. A folder deleted while it is off stays terminating until a controller runs.
+
+It differs from the standalone operator in a few ways:
+
+- It reaches the folders and dashboards APIs through the server's loopback config, so `folders_server_url`, `dashboards_server_url` and the `[operator]` token settings do not apply.
+- It uses the server's unified storage client, searching as each namespace's service identity.
+- Without a watch it re-lists folder keys every 10 seconds, so a delete can take that long to be seen. When `[nats]` is enabled, NATS deltas deliver changes and the re-list drops to the 10-minute recovery interval. Subfolders it has just deleted are queued directly, so a nested delete does not wait for a re-list per level.
+- Legacy-database kinds such as alert rules and library panels come from the same registered factory, so they are covered only where it is registered and `[legacy_databases]` is configured.
+
 ## Permissions
 
 Two identities are involved, and each needs its own permissions.
@@ -33,11 +44,15 @@ Only the folder being deleted is checked. Folder permissions are inherited and o
 
 The controller authenticates with its own access token and needs access to the folders and the dashboards servers it is pointed at (`folders_server_url` and `dashboards_server_url` in the `[operator]` section): read and list folders, update folder status and remove the finalizer, delete folders, and read, list and delete dashboards. It also needs to search library panels in unified storage and get and delete them on the dashboard server.
 
+Pending-deletion recovery is on by default (`[operator] pending_deletion_recovery = false` turns it off). It needs `folder.grafana.app/pendingfolderdeletions:get`, `list`, `update` and `delete`, and a folders server that serves the resource. When the folders server does not serve the resource, the controller logs a failed scan every five minutes. When the folders server passes the controller's token on to storage, its delegated permissions must include the same verbs.
+
 The cascade integration test in `pkg/tests/apis/folder/cascade_controller_test.go` runs it with `folder.grafana.app/folders:*`, `dashboard.grafana.app/dashboards:*`, `dashboard.grafana.app/librarypanels:get`, and `dashboard.grafana.app/librarypanels:delete`.
 
 ### The stack's legacy database
 
 Alert rules do not live in unified storage, so the controller deletes them by writing to each stack's own database instead of through an apiserver. This needs `[legacy_databases] servers` in the operator's config, including the hgapi `default` connection that maps a namespace to its server and schema, and an enterprise build that registers a provider for it. The same tenant database provider is required to resolve the library-panel mode, even for migrated tenants. The operator refuses to start without a provider. If a configured provider cannot reach one tenant, the controller retains that folder’s finalizer and retries. If using a database proxy, allow the controller to read `unifiedstorage_migration_log` and read and delete `library_element` rows. A provider that cannot be opened aborts startup.
+
+When the alert-rule handler is enabled, configure a direct or proxy database route for every namespace targeted by `folder.asyncCascadeDeleteThroughController`. If neither route covers a namespace, the controller cannot tell whether the folder contains rules. It keeps the finalizer and retries. Restore the route to let an in-progress deletion finish; turning off the flag does not take it back from the controller.
 
 `[operator] legacy_db_list_timeout` (10s) bounds how long a listing call may run, so a shard that accepts queries but never answers cannot hold a cascade worker; `legacy_db_delete_timeout` does the same for the delete and is `0`, unbounded, because a folder's rules are deleted in one transaction.
 
